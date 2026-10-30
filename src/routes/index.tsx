@@ -107,8 +107,8 @@ function FortuneSection({ products }: { products: ShopifyProduct[] }) {
     setResult(null);
     setTimeout(() => {
       setResult({
-        f: FORTUNES[Math.floor(Math.random() * FORTUNES.length)],
-        p: products[Math.floor(Math.random() * products.length)],
+        f: FORTUNES[Math.floor(Math.random() * FORTUNES.length)]!,
+        p: products[Math.floor(Math.random() * products.length)]!,
       });
       setShaking(false);
     }, 900);
@@ -169,7 +169,7 @@ function RecipeSection({ products }: { products: ShopifyProduct[] }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {recipes.map((r) => {
           const total = r.items.reduce((s, p) => s + parseFloat(p.node.priceRange.minVariantPrice.amount), 0);
-          const cur = r.items[0].node.priceRange.minVariantPrice.currencyCode;
+          const cur = r.items[0]!.node.priceRange.minVariantPrice.currencyCode;
           return (
             <div key={r.name} className="flex flex-col rounded-2xl border bg-card p-5 shadow-soft">
               <div className="text-4xl">{r.emoji}</div>
