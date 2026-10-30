@@ -39,7 +39,7 @@ export function ProductCard({ product, index }: { product: ShopifyProduct; index
           <h3 className="font-display text-lg font-bold leading-snug">{p.title}</h3>
         </Link>
         <p className="line-clamp-2 text-sm text-muted-foreground">{p.description}</p>
-        <div className="mt-auto flex items-center justify-between pt-2">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
           <span className="font-display text-xl font-bold text-primary">
             {formatPrice(p.priceRange.minVariantPrice.amount, p.priceRange.minVariantPrice.currencyCode)}
           </span>
