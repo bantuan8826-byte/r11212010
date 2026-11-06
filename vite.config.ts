@@ -12,4 +12,9 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    // Pre-bundle deps used only by lazily visited pages (/auth, /admin) so the
+    // dev server doesn't re-optimize mid-session and break open tabs.
+    optimizeDeps: { include: ["@radix-ui/react-label", "@radix-ui/react-tabs", "@supabase/supabase-js"] },
+  },
 });
