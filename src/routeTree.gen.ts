@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ProductHandleRouteImport } from './routes/product.$handle'
+import { Route as ApiPublicTmpCheckRouteImport } from './routes/api/public/tmp-check'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -39,18 +40,25 @@ const ProductHandleRoute = ProductHandleRouteImport.update({
   path: '/product/$handle',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTmpCheckRoute = ApiPublicTmpCheckRouteImport.update({
+  id: '/api/public/tmp-check',
+  path: '/api/public/tmp-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/product/$handle': typeof ProductHandleRoute
+  '/api/public/tmp-check': typeof ApiPublicTmpCheckRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/product/$handle': typeof ProductHandleRoute
+  '/api/public/tmp-check': typeof ApiPublicTmpCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -59,12 +67,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/product/$handle': typeof ProductHandleRoute
+  '/api/public/tmp-check': typeof ApiPublicTmpCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/admin' | '/product/$handle'
+  fullPaths:
+    '/' | '/auth' | '/admin' | '/product/$handle' | '/api/public/tmp-check'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin' | '/product/$handle'
+  to: '/' | '/auth' | '/admin' | '/product/$handle' | '/api/public/tmp-check'
   id:
     | '__root__'
     | '/'
@@ -72,6 +82,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/admin'
     | '/product/$handle'
+    | '/api/public/tmp-check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -79,6 +90,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ProductHandleRoute: typeof ProductHandleRoute
+  ApiPublicTmpCheckRoute: typeof ApiPublicTmpCheckRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -118,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductHandleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/tmp-check': {
+      id: '/api/public/tmp-check'
+      path: '/api/public/tmp-check'
+      fullPath: '/api/public/tmp-check'
+      preLoaderRoute: typeof ApiPublicTmpCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -137,6 +156,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ProductHandleRoute: ProductHandleRoute,
+  ApiPublicTmpCheckRoute: ApiPublicTmpCheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
