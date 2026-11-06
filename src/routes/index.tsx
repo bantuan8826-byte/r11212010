@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Sparkles, ChefHat, Loader2, ShoppingBasket } from "lucide-react";
@@ -70,6 +70,7 @@ function Index() {
       <footer className="border-t bg-secondary py-10 text-center text-sm text-secondary-foreground">
         <p className="font-display text-lg font-bold">{c.footer.name}</p>
         <p className="mt-1 opacity-80">{c.footer.tagline}</p>
+        <Link to="/admin" className="mt-3 inline-block text-xs underline opacity-60">店家後台</Link>
       </footer>
     </div>
   );
