@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Cash pickup orders are stored separately from Shopify orders; validate cart contents and prices against Shopify server-side before privileged insert, keeping private order reads admin-only.
+- Automatic admin allocation runs only on confirmed email, serialized with capacity changes by a shared transaction lock; never derive roles from client storage or user metadata.

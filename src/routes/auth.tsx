@@ -37,7 +37,7 @@ function AuthPage() {
         if (error) throw error;
         navigate({ to: "/admin" });
       } else {
-        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/admin` } });
+        const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/auth` } });
         if (error) throw error;
         toast.success("註冊成功！請到信箱點擊確認連結後再登入。");
         setMode("in");
@@ -54,15 +54,15 @@ function AuthPage() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6 shadow-soft">
         <div>
           <Link to="/" className="text-sm text-muted-foreground">← 回到商店</Link>
-          <h1 className="mt-2 font-display text-2xl font-black">{mode === "in" ? "管理員登入" : "建立管理員帳號"}</h1>
-          <p className="text-sm text-muted-foreground">第一個註冊的帳號會自動成為管理員。</p>
+          <h1 className="mt-2 font-display text-2xl font-black">{mode === "in" ? "管理員登入" : "建立帳號"}</h1>
+          <p className="text-sm text-muted-foreground">完成信箱確認後，若管理員名額尚未額滿，將自動取得完整管理權限。</p>
         </div>
         <div className="space-y-1.5"><Label htmlFor="email">電子郵件</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="pw">密碼</Label><Input id="pw" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <Button type="submit" className="w-full" disabled={busy}>{mode === "in" ? "登入" : "註冊"}</Button>
-        <button type="button" className="w-full text-sm text-primary" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+        <Button variant="ghost" type="button" className="w-full text-sm text-primary" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "還沒有帳號？註冊" : "已有帳號？登入"}
-        </button>
+        </Button>
       </form>
     </div>
   );

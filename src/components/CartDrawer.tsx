@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { ShoppingBasket, Minus, Plus, Trash2, ExternalLink, Loader2 } from "lucide-react";
 import { useCartStore } from "@/stores/cartStore";
 import { formatPrice } from "@/lib/shopify";
+import { CashCheckout } from "@/components/CashCheckout";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
@@ -41,7 +42,7 @@ export function CartDrawer() {
           <SheetTitle className="font-display text-2xl">我的菜籃子</SheetTitle>
           <SheetDescription>{totalItems === 0 ? "菜籃子空空的～" : `共 ${totalItems} 件商品`}</SheetDescription>
         </SheetHeader>
-        <div className="flex min-h-0 flex-1 flex-col px-4 pb-4">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">
           {items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center text-muted-foreground">
               <ShoppingBasket className="mb-3 h-12 w-12" />
@@ -49,7 +50,7 @@ export function CartDrawer() {
             </div>
           ) : (
             <>
-              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto">
+              <div className="space-y-3 pb-4">
                 {items.map((item) => (
                   <div key={item.variantId} className="flex gap-3 rounded-xl border bg-card p-2">
                     <div className="h-16 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-muted">
@@ -87,6 +88,7 @@ export function CartDrawer() {
               </div>
             </>
           )}
+          <CashCheckout onComplete={() => setOpen(false)} />
         </div>
       </SheetContent>
     </Sheet>

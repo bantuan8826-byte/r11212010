@@ -14,6 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_settings: {
+        Row: {
+          admin_limit: number
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          admin_limit?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          admin_limit?: number
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      cash_orders: {
+        Row: {
+          cart_id: string
+          created_at: string
+          currency: string
+          customer_name: string
+          fulfillment_status: string
+          id: string
+          items: Json
+          note: string
+          order_number: string
+          payment_status: string
+          phone: string
+          total: number
+        }
+        Insert: {
+          cart_id: string
+          created_at?: string
+          currency?: string
+          customer_name: string
+          fulfillment_status?: string
+          id?: string
+          items: Json
+          note?: string
+          order_number?: string
+          payment_status?: string
+          phone: string
+          total: number
+        }
+        Update: {
+          cart_id?: string
+          created_at?: string
+          currency?: string
+          customer_name?: string
+          fulfillment_status?: string
+          id?: string
+          items?: Json
+          note?: string
+          order_number?: string
+          payment_status?: string
+          phone?: string
+          total?: number
+        }
+        Relationships: []
+      }
       site_content: {
         Row: {
           key: string
@@ -55,6 +118,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_capacity_status: { Args: never; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -62,6 +126,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      set_admin_capacity: { Args: { new_limit: number }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

@@ -13,6 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { siteContentQuery, saveSiteContent, type SiteContent } from "@/lib/site-content";
 import { checkIsAdmin, listAdminProducts, listOrders, updateAdminProduct, type AdminOrder, type AdminProduct } from "@/lib/admin.functions";
 import { formatPrice } from "@/lib/shopify";
+import { AdminSecurity } from "@/components/AdminSecurity";
+import { listCashOrders, completeCashOrder } from "@/lib/cash-orders.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -61,10 +63,12 @@ function AdminPage() {
               <TabsTrigger value="orders">訂單</TabsTrigger>
               <TabsTrigger value="products">商品</TabsTrigger>
               <TabsTrigger value="content">網站內容</TabsTrigger>
+              <TabsTrigger value="security">安全設定</TabsTrigger>
             </TabsList>
             <TabsContent value="orders"><OrdersTab /></TabsContent>
             <TabsContent value="products"><ProductsTab /></TabsContent>
             <TabsContent value="content"><ContentTab /></TabsContent>
+            <TabsContent value="security"><AdminSecurity /></TabsContent>
           </Tabs>
         )}
       </main>
@@ -74,7 +78,7 @@ function AdminPage() {
 
 /* ---------- Orders ---------- */
 const FIN: Record<string, string> = { PAID: "已付款", PENDING: "待付款", REFUNDED: "已退款", PARTIALLY_PAID: "部分付款", AUTHORIZED: "已授權", VOIDED: "已取消" };
-const FUL: Record<string, string> = { FULFILLED: "已出貨", UNFULFILLED: "未出貨", PARTIALLY_FULFILLED: "部分出貨" };
+const FUL: Record<string, string> = { FULFILLED: "已完成", UNFULFILLED: "未完成", PARTIALLY_FULFILLED: "部分出貨" };
 
 function exportCsv(orders: AdminOrder[]) {
   const head = ["訂單編號", "日期", "顧客", "電子郵件", "電話", "地址", "商品", "金額", "幣別", "付款狀態", "出貨狀態"];
@@ -83,7 +87,7 @@ function exportCsv(orders: AdminOrder[]) {
     o.items.map((i) => `${i.title} x${i.quantity}`).join("; "), o.total, o.currency,
     FIN[o.financial] ?? o.financial, FUL[o.fulfillment] ?? o.fulfillment,
   ]);
-  const csv = [head, ...rows].map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const csv = [head, ...rows].map((r) => r.map((c) => `"${String(c).replace(/^[=+@\-\t\r]/, "'$&").replace(/"/g, '""')}"`).join(",")).join("\r\n");
   const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -94,21 +98,34 @@ function exportCsv(orders: AdminOrder[]) {
 
 function OrdersTab() {
   const fn = useServerFn(listOrders);
+  const cashFn = useServerFn(listCashOrders);
+  const complete = useServerFn(completeCashOrder);
+  const [source, setSource] = useState<"cash" | "online">("cash");
+  const [completing, setCompleting] = useState<string | null>(null);
   const { data, isLoading, refetch, isFetching } = useQuery({ queryKey: ["admin-orders"], queryFn: () => fn() });
-  const orders = data?.orders ?? [];
+  const cash = useQuery({ queryKey: ["admin-cash-orders"], queryFn: () => cashFn() });
+  const orders: AdminOrder[] = source === "online" ? data?.orders ?? [] : (cash.data ?? []).map((o) => ({
+    id: o.id, name: o.order_number, createdAt: o.created_at, financial: o.payment_status,
+    fulfillment: o.fulfillment_status, total: String(o.total), currency: o.currency,
+    customer: o.customer_name, email: "", phone: o.phone, address: `到店付現／自取${o.note ? `・${o.note}` : ""}`,
+    items: o.items as { title: string; quantity: number }[],
+  }));
+  const loading = source === "cash" ? cash.isLoading : isLoading;
+  const orderError = source === "cash" ? cash.error ? "無法讀取現金訂單。" : undefined : data?.error;
 
   return (
     <section className="mt-4 rounded-2xl border bg-card p-4 print:border-0 print:p-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-2xl font-black">訂單列表（{orders.length}）</h2>
         <div className="flex gap-2 print:hidden">
-          <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>重新整理</Button>
+          <Button variant="outline" size="sm" onClick={() => source === "cash" ? cash.refetch() : refetch()} disabled={isFetching || cash.isFetching}>重新整理</Button>
           <Button variant="outline" size="sm" onClick={() => window.print()} disabled={!orders.length}><Printer className="h-4 w-4" />列印</Button>
           <Button size="sm" onClick={() => exportCsv(orders)} disabled={!orders.length}><Download className="h-4 w-4" />匯出 Excel (CSV)</Button>
         </div>
       </div>
-      {isLoading ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : data?.error ? (
-        <p className="text-destructive">{data.error}</p>
+      <div className="mb-4 flex gap-2 print:hidden"><Button size="sm" variant={source === "cash" ? "default" : "outline"} onClick={() => setSource("cash")}>到店付現／自取</Button><Button size="sm" variant={source === "online" ? "default" : "outline"} onClick={() => setSource("online")}>線上付款</Button></div>
+      {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : orderError ? (
+        <p className="text-destructive">{orderError}</p>
       ) : orders.length === 0 ? (
         <p className="py-10 text-center text-muted-foreground">目前還沒有訂單。</p>
       ) : (
@@ -125,7 +142,12 @@ function OrdersTab() {
                   <td className="p-2">{o.customer}<div className="text-xs text-muted-foreground">{o.email} {o.phone}</div><div className="text-xs text-muted-foreground">{o.address}</div></td>
                   <td className="p-2">{o.items.map((i, k) => <div key={k}>{i.title} × {i.quantity}</div>)}</td>
                   <td className="p-2 font-semibold">{formatPrice(o.total, o.currency)}</td>
-                  <td className="p-2">{FIN[o.financial] ?? o.financial}<br /><span className="text-muted-foreground">{FUL[o.fulfillment] ?? o.fulfillment}</span></td>
+                  <td className="p-2">{FIN[o.financial] ?? o.financial}<br /><span className="text-muted-foreground">{FUL[o.fulfillment] ?? o.fulfillment}</span>{source === "cash" && o.financial === "PENDING" && <Button size="sm" variant="outline" className="mt-2 print:hidden" disabled={completing !== null} onClick={async () => {
+                    setCompleting(o.id);
+                    try { await complete({ data: { id: o.id } }); await cash.refetch(); toast.success("已確認收款與取貨"); }
+                    catch { toast.error("更新失敗"); }
+                    finally { setCompleting(null); }
+                  }}>確認收款／取貨</Button>}</td>
                 </tr>
               ))}
             </tbody>
