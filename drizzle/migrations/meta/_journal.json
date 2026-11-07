@@ -8,6 +8,13 @@
       "when": 1793950310396,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794093242792,
+      "tag": "0001_cash_pickup_orders_and_admin_capacity",
+      "breakpoints": true
     }
   ]
 }
