@@ -1,0 +1,3 @@
+- [ ] Add cash pickup order creation and administrator export.
+- [ ] Add configurable automatic admin limit.
+- [ ] Highlight 店家後台 and verify requested flows.
