@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Sparkles, ChefHat, Loader2, ShoppingBasket } from "lucide-react";
+import { Sparkles, ChefHat, Loader2, ShoppingBasket, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard, useAddToCart } from "@/components/ProductCard";
@@ -70,7 +70,7 @@ function Index() {
       <footer className="border-t bg-secondary py-10 text-center text-sm text-secondary-foreground">
         <p className="font-display text-lg font-bold">{c.footer.name}</p>
         <p className="mt-1 opacity-80">{c.footer.tagline}</p>
-        <Link to="/admin" className="mt-3 inline-block text-xs underline opacity-60">店家後台</Link>
+        <Button asChild className="mt-5 shadow-soft"><Link to="/admin"><ShieldCheck className="h-5 w-5" />店家後台</Link></Button>
       </footer>
     </div>
   );

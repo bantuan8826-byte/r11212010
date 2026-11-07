@@ -17,9 +17,10 @@ export function CashCheckout({ onComplete }: { onComplete: () => void }) {
   const [note, setNote] = useState("");
   const [receipt, setReceipt] = useState<{ order_number: string; total: number; currency: string } | null>(null);
   const place = useServerFn(placeCashOrder);
-  const { cartId, isLoading, isSyncing, clearCart } = useCartStore();
+  const { cartId, items, isLoading, isSyncing, clearCart } = useCartStore();
   if (receipt) return <div className="space-y-3 py-6 text-center"><CheckCircle2 className="mx-auto h-10 w-10 text-primary" /><h2 className="text-xl font-bold">訂單已送出</h2><p className="font-semibold">{receipt.order_number}</p><p>{formatPrice(String(receipt.total), receipt.currency)}・到店付現／自取</p><p className="text-sm text-muted-foreground">請保存訂單編號，到店取貨時支付現金。</p><Button onClick={onComplete}>繼續逛逛</Button></div>;
-  return <div className="space-y-3">
+  if (!items.length) return null;
+  return <div className="space-y-3 pt-3">
     <Button variant="outline" className="w-full" onClick={() => setShow(!show)} disabled={isLoading || isSyncing}><Banknote className="h-4 w-4" />到店付現／自取</Button>
     {show && <form className="space-y-2" onSubmit={async (event) => {
       event.preventDefault();
