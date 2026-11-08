@@ -8,6 +8,7 @@ import { CashCheckout } from "@/components/CashCheckout";
 
 export function CartDrawer() {
   const [open, setOpen] = useState(false);
+  const [placed, setPlaced] = useState(false);
   const { items, isLoading, isSyncing, updateQuantity, removeItem, getCheckoutUrl, syncCart } = useCartStore();
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
   const total = items.reduce((s, i) => s + parseFloat(i.price.amount) * i.quantity, 0);
@@ -43,7 +44,7 @@ export function CartDrawer() {
           <SheetDescription>{totalItems === 0 ? "菜籃子空空的～" : `共 ${totalItems} 件商品`}</SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-4">
-          {items.length === 0 ? (
+          {placed ? null : items.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center text-muted-foreground">
               <ShoppingBasket className="mb-3 h-12 w-12" />
               <p>去逛逛，挑點好東西吧！</p>
@@ -88,7 +89,7 @@ export function CartDrawer() {
               </div>
             </>
           )}
-          <CashCheckout onComplete={() => setOpen(false)} />
+          <CashCheckout onPlaced={() => setPlaced(true)} onComplete={() => { setPlaced(false); setOpen(false); }} />
         </div>
       </SheetContent>
     </Sheet>
