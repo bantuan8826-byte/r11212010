@@ -1,3 +1,4 @@
-- [ ] Add cash pickup order creation and administrator export.
-- [ ] Add configurable automatic admin limit.
-- [ ] Highlight 店家後台 and verify requested flows.
+- [x] Add cash pickup order creation and administrator export.
+- [x] Add configurable automatic admin limit.
+- [x] Highlight 店家後台 and verify public checkout on mobile.
+- [ ] Verify admin order export and capacity settings while signed in — waiting for the user to sign in in preview.

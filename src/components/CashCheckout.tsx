@@ -9,7 +9,7 @@ import { placeCashOrder } from "@/lib/cash-orders.functions";
 import { formatPrice } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 
-export function CashCheckout({ onComplete }: { onComplete: () => void }) {
+export function CashCheckout({ onComplete, onPlaced }: { onComplete: () => void; onPlaced: () => void }) {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [customer, setCustomer] = useState("");
@@ -26,7 +26,7 @@ export function CashCheckout({ onComplete }: { onComplete: () => void }) {
       event.preventDefault();
       if (!cartId || busy) return;
       setBusy(true);
-      try { const result = await place({ data: { cartId, customer, phone, note } }); setReceipt(result); clearCart(); }
+      try { const result = await place({ data: { cartId, customer, phone, note } }); setReceipt(result); onPlaced(); clearCart(); }
       catch (error) { toast.error(error instanceof Error ? error.message : "訂單未送出"); }
       finally { setBusy(false); }
     }}>
