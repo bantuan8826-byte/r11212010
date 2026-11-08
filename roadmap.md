@@ -1,5 +1,5 @@
 - [x] Add cash pickup order creation and administrator export.
 - [x] Add configurable automatic admin limit.
 - [x] Highlight 店家後台 and verify public checkout on mobile.
-- [ ] Diagnose missing orders and clarify where admin access/settings appear.
-- [ ] Verify admin order export and capacity settings while signed in.
+- [x] Diagnose missing orders and clarify where admin access/settings appear: two cash orders are stored; the sole admin account has an unconfirmed email, while the confirmed account has no admin role.
+- [ ] Verify admin order export and capacity settings while signed in — blocked until the user identifies the account to test or signs in; automatic session minting cannot match their requesting email.
