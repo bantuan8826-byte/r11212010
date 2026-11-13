@@ -30,7 +30,8 @@ export const checkIsAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    return { isAdmin: !!data };
+    const { data: isOwner } = await context.supabase.rpc("is_store_owner");
+    return { isAdmin: !!data, isOwner: !!isOwner };
   });
 
 export interface AdminProduct { id: string; title: string; description: string; image: string | null; variantId: string; price: string }

@@ -18,16 +18,19 @@ export type Database = {
         Row: {
           admin_limit: number
           id: boolean
+          owner_user_id: string | null
           updated_at: string
         }
         Insert: {
           admin_limit?: number
           id?: boolean
+          owner_user_id?: string | null
           updated_at?: string
         }
         Update: {
           admin_limit?: number
           id?: boolean
+          owner_user_id?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -126,7 +129,13 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_store_owner: { Args: never; Returns: boolean }
+      list_store_accounts: { Args: never; Returns: Json }
       set_admin_capacity: { Args: { new_limit: number }; Returns: undefined }
+      set_store_admin: {
+        Args: { grant_admin: boolean; target_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"

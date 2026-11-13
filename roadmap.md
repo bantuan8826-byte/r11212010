@@ -2,4 +2,5 @@
 - [x] Add configurable automatic admin limit.
 - [x] Highlight 店家後台 and verify public checkout on mobile.
 - [x] Diagnose missing orders and clarify where admin access/settings appear: two cash orders are stored; the sole admin account has an unconfirmed email, while the confirmed account has no admin role.
-- [ ] Verify admin order export and capacity settings while signed in — blocked until the user identifies the account to test or signs in; automatic session minting cannot match their requesting email.
+- [x] Verify admin order export and capacity settings while signed in as the main account.
+- [x] Restrict security settings to the main account and add main-account administrator grant/revoke controls; verify owner access and authorization regressions. Existing secondary account is unconfirmed, so granting it is correctly blocked.

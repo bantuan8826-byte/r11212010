@@ -63,12 +63,12 @@ function AdminPage() {
               <TabsTrigger value="orders">訂單</TabsTrigger>
               <TabsTrigger value="products">商品</TabsTrigger>
               <TabsTrigger value="content">網站內容</TabsTrigger>
-              <TabsTrigger value="security">安全設定</TabsTrigger>
+              {data.isOwner && <TabsTrigger value="security">安全設定</TabsTrigger>}
             </TabsList>
             <TabsContent value="orders"><OrdersTab /></TabsContent>
             <TabsContent value="products"><ProductsTab /></TabsContent>
             <TabsContent value="content"><ContentTab /></TabsContent>
-            <TabsContent value="security"><AdminSecurity /></TabsContent>
+            {data.isOwner && <TabsContent value="security"><AdminSecurity /></TabsContent>}
           </Tabs>
         )}
       </main>
