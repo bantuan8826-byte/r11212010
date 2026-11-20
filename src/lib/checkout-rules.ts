@@ -5,7 +5,12 @@ export const cashCheckoutSchema = z.object({
   customer: z.string().trim().min(1).max(100),
   phone: z.string().trim().min(6).max(30),
   note: z.string().trim().max(500),
+  pickupAt: z.string().datetime().nullable().optional(),
 });
+
+export function validatePickupTime(value: string | null | undefined, now = Date.now()) {
+  return value == null || (Number.isFinite(Date.parse(value)) && Date.parse(value) > now);
+}
 
 export function canAllocateAdmin(count: number, limit: number) {
   return count < limit;

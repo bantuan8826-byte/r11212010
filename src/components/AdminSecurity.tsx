@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { getAdminCapacity, setAdminCapacity } from "@/lib/cash-orders.functions";
 import { listStoreAccounts, setStoreAdmin, type StoreAccount } from "@/lib/admin-security.functions";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel } from "@/components/ui/alert-dialog";
+import { EmployeeAccounts } from "@/components/EmployeeAccounts";
 
 export function AdminSecurity() {
   const get = useServerFn(getAdminCapacity);
@@ -46,6 +47,7 @@ export function AdminSecurity() {
           </li>)}
         </ul>}
       </div>
+      <EmployeeAccounts />
       <AlertDialog open={pending !== null} onOpenChange={(open) => { if (!open && !busy) setPending(null); }}>
         <AlertDialogContent>
           <AlertDialogHeader><AlertDialogTitle>{pending?.isAdmin ? "移除管理員權限？" : "授予管理員權限？"}</AlertDialogTitle><AlertDialogDescription className="break-all">{pending?.email}{pending?.isAdmin ? " 將無法管理商品、內容與訂單。" : " 將可管理商品、內容與訂單，但無法進入安全設定。"}</AlertDialogDescription></AlertDialogHeader>

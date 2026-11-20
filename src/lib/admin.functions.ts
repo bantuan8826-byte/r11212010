@@ -2,10 +2,10 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SHOPIFY_API_VERSION, SHOPIFY_STORE_PERMANENT_DOMAIN } from "@/lib/shopify";
 
-type Ctx = { supabase: { rpc: (fn: "has_role", args: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: boolean | null }> }; userId: string };
+type Ctx = { supabase: { rpc: (fn: "has_store_access", args: { _user_id: string }) => PromiseLike<{ data: boolean | null }> }; userId: string };
 
 async function assertAdmin(context: Ctx) {
-  const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+  const { data } = await context.supabase.rpc("has_store_access", { _user_id: context.userId });
   if (!data) throw new Error("Forbidden");
 }
 
@@ -29,7 +29,7 @@ async function adminGql(query: string, variables: Record<string, unknown> = {}):
 export const checkIsAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    const { data } = await context.supabase.rpc("has_store_access", { _user_id: context.userId });
     const { data: isOwner } = await context.supabase.rpc("is_store_owner");
     return { isAdmin: !!data, isOwner: !!isOwner };
   });

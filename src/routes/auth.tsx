@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { loginIdentity } from "@/lib/employee-rules";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -33,7 +34,7 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "in") {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: loginIdentity(email), password });
         if (error) throw error;
         navigate({ to: "/admin" });
       } else {
@@ -54,10 +55,10 @@ function AuthPage() {
       <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6 shadow-soft">
         <div>
           <Link to="/" className="text-sm text-muted-foreground">← 回到商店</Link>
-          <h1 className="mt-2 font-display text-2xl font-black">{mode === "in" ? "管理員登入" : "建立帳號"}</h1>
-          <p className="text-sm text-muted-foreground">完成信箱確認後，若管理員名額尚未額滿，將自動取得完整管理權限。</p>
+          <h1 className="mt-2 font-display text-2xl font-black">{mode === "in" ? "店家後台登入" : "建立帳號"}</h1>
+          {mode === "up" && <p className="text-sm text-muted-foreground">完成信箱確認後，若管理員名額尚未額滿，將自動取得完整管理權限。</p>}
         </div>
-        <div className="space-y-1.5"><Label htmlFor="email">電子郵件</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+        <div className="space-y-1.5"><Label htmlFor="email">{mode === "in" ? "電子郵件／員工帳號" : "電子郵件"}</Label><Input id="email" type={mode === "in" ? "text" : "email"} autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="pw">密碼</Label><Input id="pw" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         <Button type="submit" className="w-full" disabled={busy}>{mode === "in" ? "登入" : "註冊"}</Button>
         <Button variant="ghost" type="button" className="w-full text-sm text-primary" onClick={() => setMode(mode === "in" ? "up" : "in")}>

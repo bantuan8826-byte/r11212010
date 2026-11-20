@@ -48,6 +48,7 @@ export type Database = {
           order_number: string
           payment_status: string
           phone: string
+          pickup_at: string | null
           total: number
         }
         Insert: {
@@ -62,6 +63,7 @@ export type Database = {
           order_number?: string
           payment_status?: string
           phone: string
+          pickup_at?: string | null
           total: number
         }
         Update: {
@@ -76,7 +78,29 @@ export type Database = {
           order_number?: string
           payment_status?: string
           phone?: string
+          pickup_at?: string | null
           total?: number
+        }
+        Relationships: []
+      }
+      employee_accounts: {
+        Row: {
+          active: boolean
+          created_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          user_id?: string
+          username?: string
         }
         Relationships: []
       }
@@ -129,9 +153,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_store_access: { Args: { _user_id: string }; Returns: boolean }
       is_store_owner: { Args: never; Returns: boolean }
       list_store_accounts: { Args: never; Returns: Json }
+      register_employee: {
+        Args: { login_name: string; target_user_id: string }
+        Returns: undefined
+      }
       set_admin_capacity: { Args: { new_limit: number }; Returns: undefined }
+      set_employee_active: {
+        Args: { enabled: boolean; target_user_id: string }
+        Returns: undefined
+      }
       set_store_admin: {
         Args: { grant_admin: boolean; target_user_id: string }
         Returns: undefined

@@ -1,4 +1,5 @@
 - [ ] Add scheduled preorder checkout and management/export.
+- [ ] Support a separate preorder product selection and customer notes alongside scheduled pickup.
 - [ ] Add owner-issued employee usernames/passwords with store access but no security access; verify flows.
 - [x] Add cash pickup order creation and administrator export.
 - [x] Add configurable automatic admin limit.

@@ -9,6 +9,7 @@ import { fetchProducts, formatPrice, type ShopifyProduct } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import hero from "@/assets/hero.jpg";
 import { siteContentQuery, DEFAULT_CONTENT, type SiteContent } from "@/lib/site-content";
+import { preorderCatalogQuery } from "@/lib/preorder-catalog";
 
 export const productsQuery = queryOptions({ queryKey: ["products"], queryFn: () => fetchProducts(20) });
 
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { data: products = [], isLoading } = useQuery(productsQuery);
   const { data: c = DEFAULT_CONTENT } = useQuery(siteContentQuery);
+  const { data: preorderIds = [] } = useQuery(preorderCatalogQuery);
 
   return (
     <div className="min-h-screen">
@@ -65,6 +67,11 @@ function Index() {
       </section>
 
       {products.length > 0 && <FortuneSection products={products} c={c} />}
+      <section className="border-y bg-secondary py-12" id="preorders"><div className="mx-auto max-w-6xl px-4">
+        <SectionTitle kicker="提前預訂" title="預購專區" />
+        {products.some((p) => preorderIds.includes(p.node.id)) ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">{products.filter((p) => preorderIds.includes(p.node.id)).map((p, i) => <ProductCard key={p.node.id} product={p} index={i} />)}</div> : <p className="text-muted-foreground">預購商品尚未上架。</p>}
+        <Button asChild variant="outline" className="mt-6"><a href="#products">選購日常商品</a></Button>
+      </div></section>
       {products.length > 0 && <RecipeSection products={products} c={c} />}
 
       <footer className="border-t bg-secondary py-10 text-center text-sm text-secondary-foreground">

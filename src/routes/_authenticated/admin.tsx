@@ -15,6 +15,8 @@ import { checkIsAdmin, listAdminProducts, listOrders, updateAdminProduct, type A
 import { formatPrice } from "@/lib/shopify";
 import { AdminSecurity } from "@/components/AdminSecurity";
 import { listCashOrders, completeCashOrder } from "@/lib/cash-orders.functions";
+import { preorderCatalogQuery, savePreorderCatalog } from "@/lib/preorder-catalog";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -100,30 +102,30 @@ function OrdersTab() {
   const fn = useServerFn(listOrders);
   const cashFn = useServerFn(listCashOrders);
   const complete = useServerFn(completeCashOrder);
-  const [source, setSource] = useState<"cash" | "online">("cash");
+  const [source, setSource] = useState<"cash" | "online" | "preorder">("cash");
   const [completing, setCompleting] = useState<string | null>(null);
   const { data, isLoading, refetch, isFetching } = useQuery({ queryKey: ["admin-orders"], queryFn: () => fn() });
   const cash = useQuery({ queryKey: ["admin-cash-orders"], queryFn: () => cashFn() });
-  const orders: AdminOrder[] = source === "online" ? data?.orders ?? [] : (cash.data ?? []).map((o) => ({
+  const orders: AdminOrder[] = source === "online" ? data?.orders ?? [] : (cash.data ?? []).filter((o) => source === "preorder" ? Boolean(o.pickup_at) : !o.pickup_at).map((o) => ({
     id: o.id, name: o.order_number, createdAt: o.created_at, financial: o.payment_status,
     fulfillment: o.fulfillment_status, total: String(o.total), currency: o.currency,
-    customer: o.customer_name, email: "", phone: o.phone, address: `到店付現／自取${o.note ? `・${o.note}` : ""}`,
+    customer: o.customer_name, email: "", phone: o.phone, address: `${o.pickup_at ? `預購・取貨：${new Date(o.pickup_at).toLocaleString("zh-TW", { timeZone: "Asia/Taipei" })}` : "到店付現／自取"}${o.note ? `・${o.note}` : ""}`,
     items: o.items as { title: string; quantity: number }[],
   }));
-  const loading = source === "cash" ? cash.isLoading : isLoading;
-  const orderError = source === "cash" ? cash.error ? "無法讀取現金訂單。" : undefined : data?.error;
+  const loading = source !== "online" ? cash.isLoading : isLoading;
+  const orderError = source !== "online" ? cash.error ? "無法讀取現金訂單。" : undefined : data?.error;
 
   return (
     <section className="mt-4 rounded-2xl border bg-card p-4 print:border-0 print:p-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-display text-2xl font-black">訂單列表（{orders.length}）</h2>
         <div className="flex gap-2 print:hidden">
-          <Button variant="outline" size="sm" onClick={() => source === "cash" ? cash.refetch() : refetch()} disabled={isFetching || cash.isFetching}>重新整理</Button>
+          <Button variant="outline" size="sm" onClick={() => source !== "online" ? cash.refetch() : refetch()} disabled={isFetching || cash.isFetching}>重新整理</Button>
           <Button variant="outline" size="sm" onClick={() => window.print()} disabled={!orders.length}><Printer className="h-4 w-4" />列印</Button>
           <Button size="sm" onClick={() => exportCsv(orders)} disabled={!orders.length}><Download className="h-4 w-4" />匯出 Excel (CSV)</Button>
         </div>
       </div>
-      <div className="mb-4 flex gap-2 print:hidden"><Button size="sm" variant={source === "cash" ? "default" : "outline"} onClick={() => setSource("cash")}>到店付現／自取</Button><Button size="sm" variant={source === "online" ? "default" : "outline"} onClick={() => setSource("online")}>線上付款</Button></div>
+      <div className="mb-4 flex flex-wrap gap-2 print:hidden"><Button size="sm" variant={source === "cash" ? "default" : "outline"} onClick={() => setSource("cash")}>到店付現／自取</Button><Button size="sm" variant={source === "preorder" ? "default" : "outline"} onClick={() => setSource("preorder")}>預購訂單</Button><Button size="sm" variant={source === "online" ? "default" : "outline"} onClick={() => setSource("online")}>線上付款</Button></div>
       {loading ? <Loader2 className="mx-auto h-6 w-6 animate-spin" /> : orderError ? (
         <p className="text-destructive">{orderError}</p>
       ) : orders.length === 0 ? (
@@ -142,7 +144,7 @@ function OrdersTab() {
                   <td className="p-2">{o.customer}<div className="text-xs text-muted-foreground">{o.email} {o.phone}</div><div className="text-xs text-muted-foreground">{o.address}</div></td>
                   <td className="p-2">{o.items.map((i, k) => <div key={k}>{i.title} × {i.quantity}</div>)}</td>
                   <td className="p-2 font-semibold">{formatPrice(o.total, o.currency)}</td>
-                  <td className="p-2">{FIN[o.financial] ?? o.financial}<br /><span className="text-muted-foreground">{FUL[o.fulfillment] ?? o.fulfillment}</span>{source === "cash" && o.financial === "PENDING" && <Button size="sm" variant="outline" className="mt-2 print:hidden" disabled={completing !== null} onClick={async () => {
+                  <td className="p-2">{FIN[o.financial] ?? o.financial}<br /><span className="text-muted-foreground">{FUL[o.fulfillment] ?? o.fulfillment}</span>{source !== "online" && o.financial === "PENDING" && <Button size="sm" variant="outline" className="mt-2 print:hidden" disabled={completing !== null} onClick={async () => {
                     setCompleting(o.id);
                     try { await complete({ data: { id: o.id } }); await cash.refetch(); toast.success("已確認收款與取貨"); }
                     catch { toast.error("更新失敗"); }
@@ -175,6 +177,7 @@ function ProductEditor({ product }: { product: AdminProduct }) {
   const qc = useQueryClient();
   const [f, setF] = useState(product);
   const [busy, setBusy] = useState(false);
+  const catalog = useQuery(preorderCatalogQuery);
   const submit = async () => {
     setBusy(true);
     try {
@@ -189,6 +192,13 @@ function ProductEditor({ product }: { product: AdminProduct }) {
     <div className="flex gap-3 rounded-2xl border bg-card p-4">
       {f.image && <img src={f.image} alt={f.title} className="h-20 w-20 flex-shrink-0 rounded-lg object-cover" />}
       <div className="flex-1 space-y-2">
+        <Label className="flex items-center gap-2"><Checkbox checked={catalog.data?.includes(f.id) ?? false} disabled={!catalog.data || busy} onCheckedChange={async (checked) => {
+          if (!catalog.data) return;
+          setBusy(true);
+          try { await savePreorderCatalog(checked ? [...catalog.data.filter((id) => id !== f.id), f.id] : catalog.data.filter((id) => id !== f.id)); await qc.invalidateQueries({ queryKey: ["preorder-catalog"] }); toast.success("預購專區已更新"); }
+          catch (error) { toast.error(error instanceof Error ? error.message : "儲存失敗"); }
+          finally { setBusy(false); }
+        }} />預購專區商品</Label>
         <Input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} aria-label="商品名稱" />
         <Textarea rows={2} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} aria-label="商品描述" />
         <div className="flex items-center gap-2">

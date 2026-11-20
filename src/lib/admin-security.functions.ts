@@ -15,7 +15,7 @@ export const listStoreAccounts = createServerFn({ method: "POST" })
   .handler(async ({ context }): Promise<StoreAccount[]> => {
     const { data, error } = await context.supabase.rpc("list_store_accounts");
     if (error) throw new Error("僅主要帳號可管理權限。");
-    return data as unknown as StoreAccount[];
+    return (data as unknown as StoreAccount[]).filter((account) => !account.email.endsWith("@staff.huhu.invalid"));
   });
 
 export const setStoreAdmin = createServerFn({ method: "POST" })
