@@ -1,3 +1,5 @@
+- [ ] Add scheduled preorder checkout and management/export.
+- [ ] Add owner-issued employee usernames/passwords with store access but no security access; verify flows.
 - [x] Add cash pickup order creation and administrator export.
 - [x] Add configurable automatic admin limit.
 - [x] Highlight 店家後台 and verify public checkout on mobile.
