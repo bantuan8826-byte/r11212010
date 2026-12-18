@@ -1,13 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Sparkles, ChefHat, Loader2, ShoppingBasket, ShieldCheck } from "lucide-react";
+import { Sparkles, ChefHat, Loader2, ShoppingBasket, ShieldCheck, Play, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProductCard, useAddToCart } from "@/components/ProductCard";
 import { fetchProducts, formatPrice, type ShopifyProduct } from "@/lib/shopify";
 import { useCartStore } from "@/stores/cartStore";
 import hero from "@/assets/hero.jpg";
+import introductionPoster from "@/assets/store-introduction.jpg.asset.json";
 import { siteContentQuery, DEFAULT_CONTENT, type SiteContent } from "@/lib/site-content";
 import { preorderCatalogQuery } from "@/lib/preorder-catalog";
 
@@ -38,9 +39,10 @@ function Index() {
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <img src={hero} alt="huhu雜貨店的貨架" width={1600} height={912} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={hero} alt="huhu雜貨店的貨架" width={1600} height={912} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-hero-overlay" />
-        <div className="relative mx-auto max-w-6xl px-4 py-24 md:py-36">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 px-4 py-8 md:grid-cols-2 md:gap-12 md:py-24">
+          <div className="order-2 min-w-0 md:order-1">
           <p className="mb-3 inline-block rounded-full bg-accent px-3 py-1 text-sm font-semibold text-accent-foreground">{c.hero.badge}</p>
           <h1 className="font-display text-5xl font-black leading-tight text-hero-foreground md:text-7xl">
             {c.hero.title.split("\n").map((l, i) => <span key={i} className="block">{l}</span>)}
@@ -49,6 +51,28 @@ function Index() {
           <Button asChild size="lg" className="mt-8 rounded-full">
             <a href="#products"><ShoppingBasket className="h-5 w-5" />{c.hero.button}</a>
           </Button>
+          </div>
+          <div className="order-1 min-w-0 md:order-2">
+            <p className="mb-3 flex items-center gap-2 text-sm font-bold tracking-widest text-hero-foreground"><Play className="h-4 w-4" aria-hidden="true" />店家介紹影片 · 3:58</p>
+            <a
+              href="https://hthu-test01.my.canva.site/trang-ch"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="觀看 huhu雜貨店介紹影片（在 Canva 開啟新分頁）"
+              className="group block overflow-hidden rounded-2xl border-2 border-accent bg-card shadow-soft transition-transform hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            >
+              <div className="relative aspect-video">
+                <img src={introductionPoster.url} alt="huhu雜貨店介紹影片封面" width={1280} height={720} className="h-full w-full object-cover" />
+                <span className="absolute inset-0 flex items-center justify-center bg-foreground/10">
+                  <span className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft transition-transform group-hover:scale-110"><Play className="ml-1 h-7 w-7 fill-current" aria-hidden="true" /></span>
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-5 py-4">
+                <div className="min-w-0"><h2 className="font-display text-xl font-bold text-card-foreground">認識 huhu雜貨店</h2><p className="mt-1 text-sm text-muted-foreground">點擊觀看完整介紹・在 Canva 開啟</p></div>
+                <ExternalLink className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+              </div>
+            </a>
+          </div>
         </div>
       </section>
 
