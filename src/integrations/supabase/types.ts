@@ -21,6 +21,7 @@ export type Database = {
           owner_user_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_limit?: number
           id?: boolean
@@ -43,7 +44,7 @@ export type Database = {
           customer_name: string
           fulfillment_status: string
           id: string
-          items: Json
+          items: NonNullable<Json>
           note: string
           order_number: string
           payment_status: string
@@ -51,6 +52,7 @@ export type Database = {
           pickup_at: string | null
           total: number
         }
+        ComputedFields: never
         Insert: {
           cart_id: string
           created_at?: string
@@ -58,7 +60,7 @@ export type Database = {
           customer_name: string
           fulfillment_status?: string
           id?: string
-          items: Json
+          items: NonNullable<Json>
           note?: string
           order_number?: string
           payment_status?: string
@@ -73,7 +75,7 @@ export type Database = {
           customer_name?: string
           fulfillment_status?: string
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           note?: string
           order_number?: string
           payment_status?: string
@@ -90,6 +92,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -108,17 +111,18 @@ export type Database = {
         Row: {
           key: string
           updated_at: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
-          value: Json
+          value: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -128,6 +132,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -145,7 +150,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      admin_capacity_status: { Args: never; Returns: Json }
+      admin_capacity_status: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -154,8 +159,8 @@ export type Database = {
         Returns: boolean
       }
       has_store_access: { Args: { _user_id: string }; Returns: boolean }
-      is_store_owner: { Args: never; Returns: boolean }
-      list_store_accounts: { Args: never; Returns: Json }
+      is_store_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      list_store_accounts: { Args: Record<PropertyKey, never>; Returns: Json }
       register_employee: {
         Args: { login_name: string; target_user_id: string }
         Returns: undefined
