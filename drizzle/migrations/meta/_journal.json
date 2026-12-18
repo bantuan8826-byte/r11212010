@@ -29,6 +29,13 @@
       "when": 1795153490310,
       "tag": "0003_scheduled_preorders_and_employee_access",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797577432188,
+      "tag": "0004_restrict_public_site_content_reads",
+      "breakpoints": true
     }
   ]
 }

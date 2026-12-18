@@ -1,0 +1,2 @@
+ALTER POLICY "Anyone reads content" ON public.site_content TO anon USING (key IN ('main', 'preorder-products'));
+CREATE POLICY "Store staff read content" ON public.site_content FOR SELECT TO authenticated USING (key IN ('main', 'preorder-products') OR (SELECT public.has_store_access((SELECT auth.uid()))));
